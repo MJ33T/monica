@@ -31,9 +31,9 @@ class ImportContactService
 
         $stream = $disk->readStream($import->file_path);
 
-        if ($stream === false) 
-        {
+        if ($stream === false) {
             $this->failImport($import, 'Unable to open the import file.');
+
             return;
         }
 
@@ -52,7 +52,7 @@ class ImportContactService
         }
     }
 
-    private function markAsProcessing(ImportJob $import): void 
+    private function markAsProcessing(ImportJob $import): void
     {
         $import->update([
             'status' => ImportJob::STATUS_PROCESSING,
@@ -61,8 +61,7 @@ class ImportContactService
         ]);
     }
 
-
-    private function readAndValidateHeader($stream, ImportJob $import): ?array 
+    private function readAndValidateHeader($stream, ImportJob $import): ?array
     {
         $header = fgetcsv($stream);
 
@@ -97,8 +96,7 @@ class ImportContactService
         return $header;
     }
 
-
-    private function processRows($stream, array $header, ImportJob $import): void 
+    private function processRows($stream, array $header, ImportJob $import): void
     {
         $rowNumber = 2;
 
@@ -117,7 +115,7 @@ class ImportContactService
         }
     }
 
-    private function readChunk($stream, int &$rowNumber): array 
+    private function readChunk($stream, int &$rowNumber): array
     {
         $chunk = [];
 
@@ -145,7 +143,7 @@ class ImportContactService
         return $chunk;
     }
 
-    private function processRow(ImportJob $import, array $header, array $row, int $rowNumber): void 
+    private function processRow(ImportJob $import, array $header, array $row, int $rowNumber): void
     {
         $importRow = ImportRow::firstOrCreate(
             [
@@ -171,14 +169,15 @@ class ImportContactService
         $validator = Validator::make(
             $data,
             [
-                'first_name' => ['required', 'string','max:255'],
-                'last_name' => ['nullable','string','max:255'],
+                'first_name' => ['required', 'string', 'max:255'],
+                'last_name' => ['nullable', 'string', 'max:255'],
                 'email' => ['required', 'email', 'max:255'],
             ]
         );
 
         if ($validator->fails()) {
             $this->markRowFailed($import, $importRow, $validator->errors()->first());
+
             return;
         }
 
@@ -197,10 +196,9 @@ class ImportContactService
         }
     }
 
-    private function createContact(ImportJob $import, ImportRow $importRow, array $data): void 
+    private function createContact(ImportJob $import, ImportRow $importRow, array $data): void
     {
-        DB::transaction(function () use ($import, $importRow, $data) 
-        {
+        DB::transaction(function () use ($import, $importRow, $data) {
             $lockedRow = ImportRow::query()
                 ->whereKey($importRow->id)
                 ->lockForUpdate()
@@ -231,7 +229,7 @@ class ImportContactService
         });
     }
 
-    private function mapRow(array $header, array $row): array 
+    private function mapRow(array $header, array $row): array
     {
         $row = array_pad($row, count($header), null);
 
@@ -245,10 +243,9 @@ class ImportContactService
         );
     }
 
-    private function markRowFailed(ImportJob $import, ImportRow $importRow, string $message): void 
+    private function markRowFailed(ImportJob $import, ImportRow $importRow, string $message): void
     {
-        DB::transaction(function () use ($import, $importRow, $message) 
-        {
+        DB::transaction(function () use ($import, $importRow, $message) {
             $alreadyFailed = $importRow->status === ImportRow::STATUS_FAILED;
 
             $importRow->update([
@@ -263,7 +260,7 @@ class ImportContactService
         });
     }
 
-    private function isEmptyRow(array $row): bool 
+    private function isEmptyRow(array $row): bool
     {
         foreach ($row as $value) {
             if (trim((string) $value) !== '') {
@@ -274,7 +271,7 @@ class ImportContactService
         return true;
     }
 
-    private function finishImport(ImportJob $import): void 
+    private function finishImport(ImportJob $import): void
     {
         $import->refresh();
 
@@ -284,7 +281,7 @@ class ImportContactService
             return;
         }
 
-        if ($import->failed_rows ===$import->processed_rows) {
+        if ($import->failed_rows === $import->processed_rows) {
             $this->failImport($import, 'No contacts were successfully imported.');
 
             return;
@@ -298,7 +295,7 @@ class ImportContactService
         Storage::disk('local')->delete($import->file_path);
     }
 
-    private function failImport(ImportJob $import, string $message): void 
+    private function failImport(ImportJob $import, string $message): void
     {
         $import->update([
             'status' => ImportJob::STATUS_FAILED,

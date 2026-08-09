@@ -24,22 +24,20 @@ class ProcessContactImport implements ShouldQueue
 
     public function __construct(
         private readonly string $importJobId
-    ) {
-    }
+    ) {}
 
-    public function handle(ImportContactService $importContactService): void 
+    public function handle(ImportContactService $importContactService): void
     {
         $import = ImportJob::findOrFail($this->importJobId);
 
-        if ($import->status === ImportJob::STATUS_COMPLETED) 
-        {
+        if ($import->status === ImportJob::STATUS_COMPLETED) {
             return;
         }
 
         $importContactService->process($import);
     }
 
-    public function failed(Throwable $exception): void 
+    public function failed(Throwable $exception): void
     {
         $import = ImportJob::find($this->importJobId);
 

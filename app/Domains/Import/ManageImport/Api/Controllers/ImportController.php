@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Domains\Import\ManageImport\Api\Controllers;
 
 use App\Domains\Import\ManageImport\Jobs\ProcessContactImport;
@@ -9,7 +10,6 @@ use Illuminate\Http\JsonResponse;
 
 class ImportController extends ApiController
 {
-
     public function __construct()
     {
         $this->middleware('abilities:write');
@@ -87,5 +87,4 @@ class ImportController extends ApiController
             ],
         ]);
     }
-    
 }
